@@ -264,11 +264,17 @@ bool performUpdate(const String& version, const String& assetUrl, size_t expecte
   WiFiClient* stream = http.getStreamPtr();
   size_t written = 0;
   uint8_t buffer[2048];
-  unsigned long lastProgress = 0;
+  unsigned long lastProgress = millis();
+  unsigned long lastData = lastProgress;
 
   while (http.connected() && (contentLength <= 0 || written < (size_t)contentLength)) {
     size_t available = stream->available();
+    if (!available && millis() - lastData >= 30000UL) {
+      otaLog("Firmware download stalled; aborting");
+      break;
+    }
     if (available) {
+      lastData = millis();
       size_t toRead = min(available, sizeof(buffer));
       int read = stream->readBytes(buffer, toRead);
       if (read <= 0) break;
