@@ -76,3 +76,15 @@ Documentation-only improvements may proceed. Production, credentials, personal d
 | Date | Result |
 |---|---|
 | 2026-12-14 | Baseline created; project-specific state remains NOT ASSESSED pending evidence-based review |
+
+## Runtime and OTA release gate — 2026-12-28
+
+Static source evidence at main `8b952e68ebc6190fec414fd8a06557d1a4b84db6` (not a physical device test):
+
+| ID | Severity | Evidence and effect | Status / required acceptance |
+|---|---|---|---|
+| CLIM-REL-001 | HIGH | Sketch [lines 60–61](../climora_effects_v5.4_Release.ino#L60-L61) enables diagnostics; [2043–2051](../climora_effects_v5.4_Release.ino#L2043-L2051) runs the diagnostic sequence and then delays indefinitely before normal OTA polling/rendering. | OPEN — explicitly approve separate diagnostic and normal build defaults; verify boot, continuous weather effects and OTA polling on ESP32. |
+| CLIM-REL-002 | HIGH | [OTA task](../climora_auto_ota.cpp#L392-L406) and start function are internal to an anonymous namespace (line 13); [setup](../climora_effects_v5.4_Release.ino#L2011-L2041) never calls this task. | OPEN — expose a deliberate startup API; test task lifecycle, safe scheduling, network-loss and OTA rollback on a test device. |
+| CLIM-SEC-001 | HIGH | [ArduinoOTA initialization](../climora_effects_v5.4_Release.ino#L314-L333) starts the service without visible password authentication. Same-origin checksum and TLS in the separate download component do not independently authenticate the firmware publisher. | OPEN — approved authenticated firmware/update trust design, isolated network, credential provisioning and negative tests before enabling unattended installation. |
+
+README, UPDATE guide and developer instructions now distinguish implemented downloader code from operational OTA; the developer file links and LED count match current source. No firmware source, hardware, secrets, tags or published releases changed. Production release and flashing remain blocked pending separate approval, owner-confirmed normal-mode defaults, device testing and recovery evidence. CI compilation alone does not close these findings.

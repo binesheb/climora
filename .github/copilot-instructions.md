@@ -1,7 +1,7 @@
 # Climora v5.4: AI Coding Agent Guidelines
 
 ## Project Overview
-**Climora** is a real-time ambient LED lighting engine for Arduino ESP32 that translates live weather data into dynamic visual effects. A single 30-LED WS2812B strip behind a monitor displays a continuously evolving ambience driven by OpenWeatherMap API, sunrise/sunset cycles, and solar tint overlays.
+**Climora** is a real-time ambient LED lighting engine for Arduino ESP32 that translates live weather data into dynamic visual effects. A single 60-LED WS2812B strip behind a monitor displays a continuously evolving ambience driven by OpenWeatherMap API, sunrise/sunset cycles, and solar tint overlays.
 
 ## Architecture: Multi-Layer Composition
 
@@ -64,6 +64,10 @@ All effect animations scaled by `moodMotionScale` via `frameDueScaled()`.
 
 **Do not modify effect selection logic directly**—add classification conditions to `classifyEffectFromWeather()` only.
 
+## Current build boundary
+
+The checked-in sketch has diagnostics enabled; it enters an indefinite delay loop after diagnostics. The GitHub Release downloader task in `climora_auto_ota.cpp` is not started by the sketch. Do not infer normal-mode or automatic OTA readiness from a successful compile. See the implementation roadmap for approval and hardware gates.
+
 ## Critical Developer Workflows
 
 ### Testing & Simulation
@@ -76,7 +80,7 @@ const float SIM_SPEED = 240.0f;           // 1 real second = 4 simulated minutes
 - `runDiagnosticsOnce()` cycles through all effects for 15s each—use for regression testing
 
 ### OTA & Connectivity
-- WiFi/OTA handled automatically; effects gracefully degrade if internet lost (`internetOK = false` → FX_DEFAULT)
+- WiFi handling is present; the normal effect loop can degrade if internet is lost (`internetOK = false` → FX_DEFAULT). The GitHub auto-OTA task is not wired into startup.
 - `updateStatusLED()` blinks pattern indicates state (solid=online, 200ms blink=WiFi-only, 600ms=disconnected)
 - Weather fetch blocks loop only ~200ms; non-blocking by design
 
@@ -116,9 +120,9 @@ const float SIM_SPEED = 240.0f;           // 1 real second = 4 simulated minutes
 
 ## Key Files & Reference Lines
 
-- [climora_effects.ino](climora_effects.ino#L25-L75): Config, global state, effect enum
-- [classifyEffectFromWeather()](climora_effects.ino#L800-L833): Effect selection logic
-- [effectRain()](climora_effects.ino#L1083-L1120): Template pattern for procedural effects
-- [applyLightingLogic()](climora_effects.ino#L1210-L1280): Main brightness & mood driver
-- [overlayFirefliesLayered()](climora_effects.ino#L1675-L1800): Rare calm-window enhancement
+- [climora_effects_v5.4_Release.ino](../climora_effects_v5.4_Release.ino#L25-L75): Config, global state, effect enum
+- [classifyEffectFromWeather()](../climora_effects_v5.4_Release.ino#L742-L850): Effect selection logic
+- [effectRain()](../climora_effects_v5.4_Release.ino#L1083-L1120): Template pattern for procedural effects
+- [applyLightingLogic()](../climora_effects_v5.4_Release.ino#L967-L1081): Main brightness & mood driver
+- [overlayFirefliesLayered()](../climora_effects_v5.4_Release.ino#L1698-L1800): Rare calm-window enhancement
 

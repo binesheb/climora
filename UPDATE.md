@@ -1,24 +1,22 @@
 # Updating CLIMORA
 
-## Automatic firmware updates
+## Current update boundary
 
-CLIMORA checks the latest published GitHub Release for an approved `climora-firmware.bin` after Wi-Fi becomes available and then periodically. The device only considers a newer semantic version, requires the release to target `main`, validates the release asset size, validates the published `climora-firmware.bin.sha256` digest over TLS, and only then writes the OTA partition. If the check, certificate validation, source policy, checksum, download, size validation, or flash write fails, the current firmware continues running.
+The automatic GitHub Release downloader in `climora_auto_ota.cpp` is **not connected to the sketch's startup path**. Current main also enables diagnostic mode, which stops the normal loop after diagnostics. Do not assume that the device will check releases or install an update automatically. The sketch's separate ArduinoOTA setup lacks visible password configuration; do not expose it to untrusted networks.
 
-The checked-in updater enforces the `main`-only source policy by rejecting releases whose `target_commitish` is not `main`. The release workflow also requires version tags to originate from `main` and to have a matching entry in `CHANGELOG.md`.
+Before enabling automatic updates, approve and verify the startup integration, normal-mode behavior, authenticated update policy, firmware identity, failure recovery and rollback described in the [implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md).
 
 ## Manual update
 
-Manual updates are performed by compiling the firmware from the repository's `main` branch and flashing it over USB using the existing OTA-capable partition scheme.
+Manual development builds use the existing OTA-capable ESP32 partition scheme:
 
-Before flashing, compile the sketch with the declared ESP32 board configuration and required libraries:
-
-- ESP32 Arduino core
+- ESP32 Arduino core and libraries pinned in the GitHub Actions workflow
 - FastLED
 - ArduinoJson
 - `PartitionScheme=min_spiffs`
 
-The GitHub Actions workflow provides the same repeatable build configuration for `main` and version tags.
+Do not flash the current diagnostic build for unattended ambience. Use an approved, known-good normal-mode build and record its commit, checksum and recovery procedure. Hardware or production flashing requires a separate change decision.
 
 ## Recovery
 
-If an OTA update fails validation or cannot be completed, do not erase the current installation. Reflash a known-good firmware build from `main` over USB when physical recovery is required.
+If update validation fails, do not erase the current installation as a generic recovery measure. Use a verified, known-good firmware build and the approved USB recovery process. Restore and rollback behavior still require physical-device acceptance.
