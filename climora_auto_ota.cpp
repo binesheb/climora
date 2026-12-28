@@ -81,7 +81,8 @@ bool parseSemVer(const String& input, int parts[3]) {
   };
 
   for (int i = 0; i < 3; ++i) {
-    if (components[i].length() == 0) return false;
+    if (components[i].length() == 0 || components[i].length() > 6 ||
+        (components[i].length() > 1 && components[i][0] == '0')) return false;
     for (size_t j = 0; j < components[i].length(); ++j) {
       if (!isDigit(components[i][j])) return false;
     }
